@@ -40,3 +40,8 @@ __pycache__/
 
 # Private device backups and local diagnostic material
 /.private/
+
+# Local agent guidance and conversation-specific decision records
+/AGENTS.local.md
+/Docs/USER-CHOICES.md
+/Docs/BEHAVIOR-RESTORATION.md

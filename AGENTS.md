@@ -40,9 +40,10 @@
 
 ## App behavior, updates, and device safety
 
-- Read `AGENTS.local.md` if present before making app changes. Keep local
-  instructions, personal preferences, and conversation-specific notes private.
-
+- Read `AGENTS.local.md` if present before making app changes. It is ignored local
+  guidance. Never publish personal preferences, numbered decisions, conversation
+  transcripts, or conversation-specific audits in source, documentation, commit
+  messages, issues, pull requests, or CI artifacts.
 
 - Repository publication, privacy cleanup, licensing, and screenshot requests do
   NOT authorize changing app controls, startup/resume flows, progression rules,
