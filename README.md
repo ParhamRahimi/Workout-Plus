@@ -52,6 +52,12 @@ wheels. The app opens directly to workouts. Widgets, Live Activities, rest
 notifications, automatic exercise images, progression increments, and the
 signing-expiry reminder follow their original behavior.
 
+Simulator captures below use invented records, not personal phone data:
+
+<img src="Docs/screenshots/restored/restored-weight-and-rep-wheels.png" width="240" alt="Restored weight and rep scroll wheels">
+<img src="Docs/screenshots/restored/restored-timed-set-wheel.png" width="240" alt="Restored timed-set scroll wheel">
+<img src="Docs/screenshots/restored/restored-bodyweight-wheel.png" width="240" alt="Restored bodyweight and waist wheels">
+
 [Historical simulator screenshots](Docs/SCREENSHOTS.md) document earlier versions.
 
 ## Privacy and backups
