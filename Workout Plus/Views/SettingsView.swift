@@ -373,7 +373,7 @@ struct SettingsView: View {
                     if let lockError { Text(lockError).font(.caption).foregroundStyle(.orange) }
                     NavigationLink("Privacy policy") { PrivacyPolicyView() }
                     Link("Support and feedback", destination: URL(string: "https://github.com/ParhamRahimi/Workout-Plus/issues")!)
-                    Text("Progress photos use protected app storage and are excluded from JSON/CSV exports. Device backups may include photos and other app data. Optional image downloads contact GitHub; workout logs are not sent to an app server.")
+                    Text("Progress photos use protected app storage and are excluded from JSON/CSV exports. Device backups may include photos and other app data. Exercise images download from the hosts in your plans; workout logs are not sent to an app server.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
