@@ -11,11 +11,7 @@ QA_DEVICE=$(xcrun simctl create 'Workout Plus isolated QA' "$DEVICE_TYPE" "$RUNT
 trap 'xcrun simctl shutdown "$QA_DEVICE" >/dev/null 2>&1 || true; xcrun simctl delete "$QA_DEVICE" >/dev/null 2>&1 || true' EXIT
 mkdir -p TestResults
 RESULTS="TestResults/UI-$(date +%Y%m%d-%H%M%S).xcresult"
-if [[ "${WORKOUT_CAPTURE_GALLERY:-0}" == "1" ]]; then
-  TEST_SUITE=WorkoutPlusUITests/FeatureGalleryTests
-else
-  TEST_SUITE=WorkoutPlusUITests/WorkoutPlusUITests
-fi
+TEST_SUITE=WorkoutPlusUITests/WorkoutPlusUITests
 TEST_STATUS=0
 xcodebuild -project 'Workout Plus.xcodeproj' -scheme 'Workout Plus' -configuration Debug \
   -destination "platform=iOS Simulator,id=$QA_DEVICE" -resultBundlePath "$RESULTS" -only-testing:"$TEST_SUITE" \

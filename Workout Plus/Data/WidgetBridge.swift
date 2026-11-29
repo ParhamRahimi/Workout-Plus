@@ -21,10 +21,6 @@ import WidgetKit
 enum WidgetBridge {
 
     static func publish(planStore: PlanStore, engine: WorkoutEngine, context: ModelContext) {
-        guard UserDefaults.standard.bool(forKey: "showWorkoutDetails") else {
-            if WidgetSnapshot().save() { WidgetCenter.shared.reloadAllTimelines() }
-            return
-        }
         let plan = planStore.activePlan
 
         // ── Week to date ────────────────────────────────────────────────────

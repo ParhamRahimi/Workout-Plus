@@ -44,7 +44,6 @@ enum DataDeletion {
             try context.delete(model: SetEntry.self)
             try context.save()
         } catch { context.rollback(); throw error }
-        UserDefaults.standard.set(false, forKey: "remoteImagesEnabled")
         engine.cancel()
         try engine.eraseSnapshot()
         LiveWorkoutActivity.end()

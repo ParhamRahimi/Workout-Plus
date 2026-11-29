@@ -23,12 +23,7 @@ enum PhotoStore {
 
     /// Saves JPEG data, returns the filename to store in SwiftData.
     static func save(_ image: UIImage) -> String? {
-        let scale = min(1, 2400 / max(image.size.width, image.size.height))
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let normalized = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
-        guard let data = normalized.jpegData(compressionQuality: 0.85) else { return nil }
+        guard let data = image.jpegData(compressionQuality: 0.85) else { return nil }
         let name = UUID().uuidString + ".jpg"
         let url = folderURL.appendingPathComponent(name)
         do {
@@ -48,9 +43,10 @@ enum PhotoStore {
     }
 
     /// Loads an image by filename (nil-safe).
-    static func load(_ filename: String?, maximumPixelSize: Int = 2400) -> UIImage? {
+    static func load(_ filename: String?, maximumPixelSize: Int? = nil) -> UIImage? {
         guard let filename, filename == URL(fileURLWithPath: filename).lastPathComponent, filename.hasSuffix(".jpg") else { return nil }
         let url = folderURL.appendingPathComponent(filename)
+        guard let maximumPixelSize else { return UIImage(contentsOfFile: url.path) }
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,

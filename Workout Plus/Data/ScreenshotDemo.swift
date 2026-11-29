@@ -20,6 +20,12 @@ enum ScreenshotDemo {
         let context = ModelContext(container)
         var plan = SeedData.plan
         plan.summary = "Synthetic demonstration records. Follow a three-day rotation, log completed sets, and track progress. All measurements, loads, dates, notes, and illustrations in this gallery are invented."
+        if ProcessInfo.processInfo.arguments.contains("--synthetic-timed-exercise") {
+            plan.workouts[0].exercises[0].name = "Demo timed hold"
+            plan.workouts[0].exercises[0].isTimed = true
+            plan.workouts[0].exercises[0].repRangeLow = 30
+            plan.workouts[0].exercises[0].repRangeHigh = 60
+        }
         try PlanStore().replacePlans([plan], activeID: plan.id, recovering: true)
         let calendar = Calendar(identifier: .gregorian)
         let today = calendar.startOfDay(for: .now)

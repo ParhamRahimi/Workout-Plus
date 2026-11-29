@@ -15,7 +15,6 @@ import SwiftUI
 import os
 import SwiftData
 import UserNotifications
-import LocalAuthentication
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
@@ -26,11 +25,6 @@ struct SettingsView: View {
     @Query(sort: \WorkoutSession.date) private var sessions: [WorkoutSession]
     @Query(sort: \BodyStat.date, order: .reverse) private var bodyStats: [BodyStat]
 
-    @Environment(WorkoutEngine.self) private var engine
-    @State private var lockError: String?
-    @State private var showErase = false
-    @State private var eraseError: String?
-    @State private var erasing = false
     @State private var authMessage: String?
     @State private var backfilling = false
     @State private var backfillDone: Int?
@@ -64,7 +58,6 @@ struct SettingsView: View {
                 // fix needs a Mac — so the date has to be somewhere you can
                 // check before you leave the house, not only in a notification
                 // you might have swiped away.
-                #if DEBUG
                 Section("App signing") {
                     if let profile = BuildExpiry.profile {
                         LabeledContent("Expires", value: profile.expiryText)
@@ -85,7 +78,6 @@ struct SettingsView: View {
                     }
                 }
 
-                #endif
                 Section("Rest timer") {
                     Toggle("Start rest automatically", isOn: $settings.restTimerEnabled)
                     Toggle("Notify me when rest is up", isOn: Binding(
@@ -231,8 +223,6 @@ struct SettingsView: View {
                 }
 
                 Section("Exercise images") {
-                    Toggle("Allow exercise image downloads", isOn: $settings.remoteImagesEnabled)
-                    Text("Off by default. When enabled, image requests contact raw.githubusercontent.com, which receives your IP address and request metadata. Only the supported exercise library is allowed.").font(.caption)
                     LabeledContent("Saved on this phone",
                                    value: "\(imageCount) images · \(byteText)")
                     Button {
@@ -260,7 +250,7 @@ struct SettingsView: View {
                         Label("Free up space", systemImage: "trash")
                     }
 
-                    Text("Exercise images are optional downloads from GitHub. The cache is limited to 100 MB and excluded from device backups. Images may need downloading again after a device change.")
+                    Text("Images are downloaded once and kept forever, and they're included in your device backup — so a dead link or a new phone can't take them away. Nothing is deleted when you switch plans, because your history still refers to those exercises. \"Free up space\" removes images no installed plan uses any more.")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
 
@@ -328,13 +318,10 @@ struct SettingsView: View {
                         .clipped()
                     }
 
-                    Toggle("Use date of birth for the optional estimate", isOn: Binding(get: { settings.birthDate != nil }, set: { settings.birthDate = $0 ? Calendar.current.date(byAdding: .year, value: -30, to: .now) : nil }))
-                    if settings.birthDate != nil {
                     DatePicker("Date of birth",
                                selection: birthDateBinding,
                                in: earliestBirthDate...Date.now,
                                displayedComponents: .date)
-                    }
 
                     Picker("Sex", selection: $settings.biologicalSex) {
                         ForEach(EnergyProfile.BiologicalSex.allCases) { Text($0.rawValue).tag($0) }
@@ -345,7 +332,7 @@ struct SettingsView: View {
                             .font(.caption2).foregroundStyle(.secondary)
                         Text("Everything in this app is metric — centimetres and kilograms throughout.")
                             .font(.caption2).foregroundStyle(.secondary)
-                        Text("Used for one thing only: turning your bodyweight into a resting metabolic rate for the calorie estimate. It stays on this device, isn't included in JSON exports. Device backups may include it.")
+                        Text("Used for one thing only: turning your bodyweight into a resting metabolic rate for the calorie estimate. It stays on this device and is not included in JSON exports. Device backups may include it.")
                             .font(.caption2).foregroundStyle(.secondary)
                     }
                 }
@@ -356,36 +343,18 @@ struct SettingsView: View {
                     } label: {
                         Label("Export & backup", systemImage: "square.and.arrow.up")
                     }
-                    if planStore.loadFailed {
-                        ShareLink("Export original plans for recovery", item: PlanStore.recoveryURL)
-                    }
+                    if planStore.loadFailed { ShareLink("Export original plans for recovery", item: PlanStore.recoveryURL) }
                     if let error = planStore.lastSaveError {
                         Label("Your plans couldn't be saved: \(error)", systemImage: "exclamationmark.triangle.fill")
                             .font(.caption).foregroundStyle(.orange)
                     }
                 }
 
-                Section {
-                    Button("Delete all app data", role: .destructive) { showErase = true }
-                    Text("Removes local training records, photos, custom plans, settings, and caches. Previously shared files and device backups remain. Health deletion is a separate choice; legacy unlinked samples may need deletion in Health.").font(.caption)
-                    if let eraseError { Text(eraseError).foregroundStyle(.red) }
-                }
                 Section("Privacy") {
-                    Toggle("Show workout details in widgets and Live Activities", isOn: $settings.showWorkoutDetails)
-                    Toggle("Require device authentication", isOn: Binding(get: { settings.appLockEnabled }, set: setAppLock))
-                    if let lockError { Text(lockError).font(.caption).foregroundStyle(.orange) }
-                    NavigationLink("Privacy policy") { PrivacyPolicyView() }
-                    Link("Support and feedback", destination: URL(string: "https://github.com/ParhamRahimi/Workout-Plus/issues")!)
-                    Text("Progress photos use protected app storage and are excluded from JSON/CSV exports. Device backups may include photos and other app data. Optional image downloads contact GitHub; workout logs are not sent to an app server.")
+                    Text("Progress photos are stored on this device only, with file protection on, and are excluded from JSON/CSV exports. Device backups may include them.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .disabled(erasing)
-            .confirmationDialog("Permanently delete app data?", isPresented: $showErase, titleVisibility: .visible) {
-                Button("Delete local data only", role: .destructive) { erase(alsoHealth: false) }
-                Button("Delete local and linked Health data", role: .destructive) { erase(alsoHealth: true) }
-                Button("Cancel", role: .cancel) {}
-            } message: { Text("Export a training-data backup first if needed. Photos are not in that backup. This action cannot remove existing exports or device backups.") }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -434,33 +403,6 @@ struct SettingsView: View {
         return EnergyService.estimate(session: last, profile: settings.profile(bodyweightKg: bw))
     }
 
-    private func setAppLock(_ enabled: Bool) {
-        if !enabled { settings.appLockEnabled = false; return }
-        Task { @MainActor in
-            let auth = LAContext()
-            guard auth.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
-                lockError = "Set a device passcode in iOS Settings before enabling app lock."
-                return
-            }
-            do {
-                if try await auth.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Enable protection for private training data") {
-                    settings.appLockEnabled = true; lockError = nil
-                }
-            } catch { lockError = "App lock was not enabled. Authentication was cancelled or unavailable." }
-        }
-    }
-
-    private func erase(alsoHealth: Bool) {
-        erasing = true
-        Task { @MainActor in
-            defer { erasing = false }
-            do {
-                try await DataDeletion.erase(context: context, plans: planStore, engine: engine, alsoHealth: alsoHealth)
-                dismiss()
-            } catch { eraseError = "Deletion incomplete: \(error.localizedDescription). Retry to finish; existing backups and exports are unaffected." }
-        }
-    }
-
     private var byteText: String {
         ByteCountFormatter.string(fromByteCount: Int64(imageBytes), countStyle: .file)
     }
@@ -482,8 +424,8 @@ struct SettingsView: View {
                                          apply: false)
     }
 
-    /// Wider range; direct entry is also available.
-    private static let heightChoices: [Int] = Array(50...280)
+    /// 120–220 cm covers everyone; anything outside it is a typo, not a person.
+    private static let heightChoices: [Int] = Array(120...220)
 
     /// Opens on 170 when nothing is set, rather than on the bottom of the wheel.
     private var heightBinding: Binding<Int> {
@@ -544,7 +486,7 @@ struct SettingsView: View {
 
     /// Says out loud which calendar the picker above is showing, and gives the
     /// Gregorian year alongside it, because on a Persian-calendar device
-    /// a local year and a Gregorian year are the same birthday and it is not obvious which one
+    /// a local year and its Gregorian equivalent are the same birthday and it is not obvious which one
     /// a field is asking for.
     private var bodyDataHint: String {
         // The localised calendar name lives on Locale, not Calendar.

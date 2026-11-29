@@ -22,7 +22,6 @@ struct WorkoutPlusLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
             LockScreenView(state: context.state)
-                .privacySensitive()
                 .activityBackgroundTint(.black.opacity(0.55))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in

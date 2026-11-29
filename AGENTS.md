@@ -40,6 +40,12 @@
 
 ## App behavior, updates, and device safety
 
+- Repository publication, privacy cleanup, licensing, and screenshot requests do
+  NOT authorize changing app controls, startup/resume flows, progression rules,
+  notifications, widgets/Live Activities, image availability, or defaults. Obtain
+  explicit approval for such changes before implementation; presenting the changes
+  afterwards is insufficient. Preserve scroll-wheel inputs and immediate workout
+  access unless the user explicitly requests a different interaction.
 - Clearly describe visible UI changes, removals, changed defaults, and behavior
   changes. Do not describe feature changes as just repository/privacy cleanup.
   Separate proposed UX changes from bug fixes and avoid unrelated redesigns.

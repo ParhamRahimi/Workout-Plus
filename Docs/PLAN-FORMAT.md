@@ -29,7 +29,7 @@ Each exercise requires these fields:
 | `sets` | Integer 1–20. |
 | `repRangeLow`, `repRangeHigh` | Ordered positive targets, up to 1000 repetitions or 3600 seconds. |
 | `isTimed` | If true, targets are seconds rather than repetitions. |
-| `imageURLs` | Array, which can be empty; at most eight approved HTTPS image URLs. |
+| `imageURLs` | Array, which can be empty; at most eight HTTPS image URLs. |
 | `feel` | General muscle-effort description; may be empty. |
 | `steps` | Up to 20 instruction strings; may be empty. |
 | `tip` | General technique note; may be empty. |
@@ -45,18 +45,18 @@ Optional fields:
   override it. Assistance is help subtracted from bodyweight, not added load.
 - `restSeconds`: integer 0–1800; absent uses a target-based default.
 - `weightIncrementKg`: number greater than 0 and at most 50; the available
-  equipment increment. It is a suggestion, not a requirement to increase load.
+  equipment increment. Retained as metadata; it does not override the restored
+  original progression algorithm.
 
 Targets and stored loads use metric units. For dumbbells, choose a consistent
 per-dumbbell or combined convention and state it in a general tip. Do not mix
 machine loads between different equipment designs.
 
-Only URLs under
-`https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/`
-are supported. Credentials, query strings, fragments, custom ports, redirects
-to other hosts, and other image providers are rejected. Leave `imageURLs: []`
-for an image-free plan. Downloading still requires enabling remote images in
-Settings. An imported plan never starts a download automatically.
+HTTPS image URLs may use public image hosts, GIFs, and query strings. Plain HTTP,
+local-network addresses, and embedded credentials are rejected. Images download
+automatically and remain cached for offline use. `weightIncrementKg` remains
+readable for plan compatibility, but the restored progression engine uses its
+original load-based increments and double jump for sets tagged easy.
 
 Plan files and pasted JSON are limited to 2 MB. Installed plans are limited to
 100; training-data backups have a separate 32 MB limit. Unknown optional fields

@@ -30,8 +30,8 @@ struct AddBodyStatSheet: View {
     // Built from integers, not `stride(by: 0.1)`: a 0.1 stride accumulates
     // floating-point drift, so the wheel's own values stop being bit-identical
     // to anything snapWeight() produces and the Picker silently matches no tag.
-    private static let weights: [Double] = (10...10000).map { Double($0) / 10 }   // 30.0-200.0 kg by 0.1
-    private static let waists: [Double] = (2...1000).map { Double($0) / 2 }      // 55.0-130.0 cm by 0.5
+    private static let weights: [Double] = (300...2000).map { Double($0) / 10 }   // 30.0-200.0 kg by 0.1
+    private static let waists: [Double] = (110...260).map { Double($0) / 2 }      // 55.0-130.0 cm by 0.5
 
     /// Snap onto the wheel's grid AND clamp into range - an out-of-range value
     /// has no tag either, which fails just as silently.
@@ -53,14 +53,24 @@ struct AddBodyStatSheet: View {
                 Section("Bodyweight") {
                     Toggle("Log weight", isOn: $includeWeight)
                     if includeWeight {
-                        TextField("Weight (kg)", value: $weight, format: .number).keyboardType(.decimalPad)
+                        Picker("Weight (kg)", selection: $weight) {
+                            ForEach(Self.weights, id: \.self) { w in
+                                Text(w.formatted(.number.precision(.fractionLength(1)))).tag(w)
+                            }
+                        }
+                        .pickerStyle(.wheel)
                     }
                 }
 
                 Section("Waist") {
                     Toggle("Log waist", isOn: $includeWaist)
                     if includeWaist {
-                        TextField("Waist (cm)", value: $waist, format: .number).keyboardType(.decimalPad)
+                        Picker("Waist (cm)", selection: $waist) {
+                            ForEach(Self.waists, id: \.self) { w in
+                                Text(w.formatted(.number.precision(.fractionLength(1)))).tag(w)
+                            }
+                        }
+                        .pickerStyle(.wheel)
                     }
                     Text("Measure at the navel, first thing in the morning, relaxed. Same conditions every time.")
                         .font(.caption2).foregroundStyle(.secondary)
@@ -135,15 +145,15 @@ struct AddBodyStatSheet: View {
                 if healthSettings.syncBodyweight,
                    let hk = await HealthKitService.shared.latestBodyMass() {
                     let lastLocal = stats.first(where: { $0.weightKg != nil })?.date ?? .distantPast
-                    if hk.date > lastLocal { weight = hk.kg }
+                    if hk.date > lastLocal { weight = Self.snapWeight(hk.kg) }
                 }
             }
             .onAppear {
                 if let lastWeight = stats.first(where: { $0.weightKg != nil })?.weightKg {
-                    weight = lastWeight
+                    weight = Self.snapWeight(lastWeight)
                 }
                 if let lastWaist = stats.first(where: { $0.waistCm != nil })?.waistCm {
-                    waist = lastWaist
+                    waist = Self.snapWaist(lastWaist)
                 }
             }
         }

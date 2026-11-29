@@ -30,7 +30,7 @@ nonisolated enum ImportLimits {
 }
 
 nonisolated enum PlanValidator {
-    static let allowedImageExtensions: Set<String> = ["jpg", "jpeg", "png", "webp", "heic"]
+    static let allowedImageExtensions: Set<String> = ["jpg", "jpeg", "png", "webp", "heic", "gif"]
     static let maxImagesPerExercise = 8
     static let maxExercisesPerWorkout = 40
     static let maxWorkoutsPerPlan = 14
@@ -38,51 +38,90 @@ nonisolated enum PlanValidator {
     static func validated(_ plan: Plan) throws -> Plan {
         var problems: [String] = []
         var clean = plan
-        func text(_ value: String, _ label: String, maximum: Int = 200, required: Bool = true) {
-            if value.count > maximum || (required && value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) {
-                problems.append("\(label) must contain \(required ? "1" : "0")–\(maximum) characters.")
+
+        if clean.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            problems.append("The plan needs a non-empty \"id\".")
+        }
+        if clean.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            problems.append("The plan needs a non-empty \"name\".")
+        }
+        if clean.workouts.isEmpty {
+            problems.append("The plan has no workouts.")
+        }
+        if clean.workouts.count > maxWorkoutsPerPlan {
+            problems.append("\(clean.workouts.count) workouts is more than this app supports (\(maxWorkoutsPerPlan)).")
+        }
+
+        let workoutIDs = Set(clean.workouts.map(\.id))
+        if workoutIDs.count != clean.workouts.count {
+            problems.append("Two workouts share the same \"id\". Workout ids must be unique within a plan.")
+        }
+
+        if clean.rotation.isEmpty {
+            // Recoverable: train them in the order they're written.
+            clean.rotation = clean.workouts.map(\.id)
+        } else {
+            let unknown = clean.rotation.filter { !workoutIDs.contains($0) }
+            if !unknown.isEmpty {
+                problems.append("The rotation names workout(s) that don't exist: \(unknown.joined(separator: ", ")).")
             }
         }
-        text(plan.id, "Plan ID", maximum: 100)
-        text(plan.name, "Plan name")
-        text(plan.summary, "Summary", maximum: 8000, required: false)
-        guard (1...maxWorkoutsPerPlan).contains(plan.workouts.count), plan.rotation.count <= 100 else {
-            throw PlanValidationError(problems: ["Use 1–14 workouts and at most 100 rotation entries."])
+
+        if clean.daysPerWeek <= 0 || clean.daysPerWeek > 7 {
+            clean.daysPerWeek = min(max(clean.rotation.count, 1), 7)
         }
-        let ids = Set(plan.workouts.map(\.id))
-        if ids.count != plan.workouts.count { problems.append("Workout IDs must be unique.") }
-        if clean.rotation.isEmpty { clean.rotation = plan.workouts.map(\.id) }
-        if clean.rotation.contains(where: { !ids.contains($0) }) { problems.append("Rotation references an unknown workout.") }
-        if !(1...7).contains(plan.daysPerWeek) { problems.append("daysPerWeek must be 1–7.") }
-        for workout in plan.workouts {
-            text(workout.id, "Workout ID", maximum: 100)
-            text(workout.name, "Workout name")
-            text(workout.focus, "Focus", maximum: 2000, required: false)
-            guard (1...maxExercisesPerWorkout).contains(workout.exercises.count) else {
-                problems.append("Use 1–40 exercises per workout."); continue
+
+        for (wIndex, workout) in clean.workouts.enumerated() {
+            let where_ = workout.name.isEmpty ? "Workout \(wIndex + 1)" : workout.name
+
+            if workout.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                problems.append("\(where_) has no \"id\".")
             }
-            for e in workout.exercises {
-                text(e.id, "Exercise ID", maximum: 200)
-                text(e.name, "Exercise name")
-                text(e.category, "Category", maximum: 100)
-                text(e.feel, "Muscle description", maximum: 2000, required: false)
-                text(e.tip, "Tip", maximum: 4000, required: false)
-                if let group = e.supersetGroup { text(group, "Superset group", maximum: 100) }
-                if !(1...20).contains(e.sets) { problems.append("Sets must be 1–20.") }
-                let maxTarget = e.isTimed ? 3600 : 1000
-                if !(1...maxTarget).contains(e.repRangeLow) || !(1...maxTarget).contains(e.repRangeHigh) || e.repRangeLow > e.repRangeHigh {
-                    problems.append("Repetition/time targets must be ordered and within 1–\(maxTarget).")
+            if workout.exercises.isEmpty {
+                problems.append("\(where_) has no exercises.")
+            }
+            if workout.exercises.count > maxExercisesPerWorkout {
+                problems.append("\(where_) has \(workout.exercises.count) exercises, more than this app supports (\(maxExercisesPerWorkout)).")
+            }
+
+            var cleanExercises: [ExerciseTemplate] = []
+            for exercise in workout.exercises {
+                var e = exercise
+                let name = e.name.trimmingCharacters(in: .whitespacesAndNewlines)
+
+                if name.isEmpty {
+                    problems.append("\(where_) has an exercise with no name.")
                 }
-                if let rest = e.restSeconds, !(0...1800).contains(rest) { problems.append("Rest must be 0–1800 seconds.") }
-                if let step = e.weightIncrementKg, !step.isFinite || step <= 0 || step > 50 { problems.append("Weight increment must be greater than 0 and at most 50 kg.") }
-                if e.steps.count > 20 { problems.append("Use at most 20 instruction steps.") }
-                for step in e.steps.prefix(21) { text(step, "Instruction", maximum: 2000) }
-                if e.imageURLs.count > maxImagesPerExercise || e.imageURLs.contains(where: { !isAllowedImageURL($0) }) {
-                    problems.append("Use at most 8 image URLs from the supported exercise library, with no credentials or query strings.")
+                if e.sets <= 0 {
+                    problems.append("\(where_) → \(name): \"sets\" is \(e.sets); it must be at least 1.")
                 }
+                if e.repRangeLow <= 0 || e.repRangeHigh <= 0 {
+                    problems.append("\(where_) → \(name): rep range must be positive (got \(e.repRangeLow)–\(e.repRangeHigh)).")
+                }
+                if e.repRangeLow > e.repRangeHigh {
+                    problems.append("\(where_) → \(name): \"repRangeLow\" (\(e.repRangeLow)) is above \"repRangeHigh\" (\(e.repRangeHigh)).")
+                }
+                if e.category.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    e.category = "Other"
+                }
+                if let rest = e.restSeconds, rest < 0 || rest > 1800 {
+                    e.restSeconds = nil
+                }
+
+                let (kept, rejected) = filterImageURLs(e.imageURLs)
+                if !rejected.isEmpty {
+                    problems.append("\(where_) → \(name): \(rejected.count) image URL(s) rejected. Only https links ending in an image file are allowed, up to \(maxImagesPerExercise). First rejected: \(rejected[0])")
+                }
+                e.imageURLs = kept
+                cleanExercises.append(e)
             }
+            clean.workouts[wIndex] = Workout(id: workout.id,
+                                             name: workout.name,
+                                             focus: workout.focus,
+                                             exercises: cleanExercises)
         }
-        guard problems.isEmpty else { throw PlanValidationError(problems: Array(problems.prefix(30))) }
+
+        guard problems.isEmpty else { throw PlanValidationError(problems: problems) }
         return clean
     }
 
@@ -92,13 +131,11 @@ nonisolated enum PlanValidator {
     }
 
     static func isAllowedImageURL(_ string: String) -> Bool {
-        guard string.utf8.count <= 2048, let c = URLComponents(string: string),
-              c.scheme == "https", c.host == "raw.githubusercontent.com", c.port == nil,
-              c.user == nil, c.password == nil, c.query == nil, c.fragment == nil,
-              let url = c.url,
-              url.path.hasPrefix("/yuhonas/free-exercise-db/main/exercises/"),
-              !url.pathComponents.contains(".."),
-              allowedImageExtensions.contains(url.pathExtension.lowercased()) else { return false }
-        return true
+        guard string.utf8.count <= 2048, let url = URL(string: string),
+              url.scheme?.lowercased() == "https", let host = url.host()?.lowercased(),
+              !host.isEmpty, url.user == nil, url.password == nil else { return false }
+        if host == "localhost" || host.hasSuffix(".local") || host.hasSuffix(".localhost") { return false }
+        if host.allSatisfy({ $0.isNumber || $0 == "." }) || host.contains(":") { return false }
+        return allowedImageExtensions.contains(url.pathExtension.lowercased())
     }
 }

@@ -38,10 +38,6 @@ struct BodyView: View {
             .alert("Deletion failed", isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
                 Button("OK") { deleteError = nil }
             } message: { Text(deleteError ?? "") }
-            .privacySensitive()
-            .safeAreaInset(edge: .bottom) {
-                Text("Deleting an entry here leaves Apple Health unchanged. Remove linked Health data from Settings when erasing all data, or manage it in Health.").font(.caption2).padding().background(.bar)
-            }
             .navigationTitle("Body")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -73,7 +69,6 @@ struct BodyView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("View progress photo from \(stat.date.formatted(date: .abbreviated, time: .omitted))")
-                .privacySensitive()
             } else {
                 RoundedRectangle(cornerRadius: 10)
                     .fill(.secondary.opacity(0.12))

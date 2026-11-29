@@ -40,7 +40,12 @@ struct QuickBodyweightSheet: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
 
-                TextField("Weight (kg)", value: $weight, format: .number).keyboardType(.decimalPad).padding()
+                Picker("Weight (kg)", selection: $weight) {
+                    ForEach(Self.weights, id: \.self) { w in
+                        Text(w.formatted(.number.precision(.fractionLength(1)))).tag(w)
+                    }
+                }
+                .pickerStyle(.wheel)
 
                 if let saveError {
                     Label("Couldn't save: \(saveError)", systemImage: "exclamationmark.triangle.fill")
@@ -59,7 +64,7 @@ struct QuickBodyweightSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(320)])
         .presentationDragIndicator(.visible)
     }
 

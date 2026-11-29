@@ -1,3 +1,8 @@
+# Historical release checklist
+
+This checklist records an earlier release-preparation snapshot. Refer to the
+README and current source for current behavior.
+
 # Release checklist
 
 Updated 26 November 2026. Build completion is not distribution approval.

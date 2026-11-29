@@ -195,13 +195,37 @@ struct LogSetsSheet: View {
                 // ── Wheels ──
                 if sets.indices.contains(selected) {
                     if effective.isTimed {
-                        TextField("Seconds", value: $sets[selected].seconds, format: .number)
-                            .keyboardType(.numberPad).padding()
+                        Picker("Seconds", selection: $sets[selected].seconds) {
+                            ForEach(Self.seconds, id: \.self) { Text("\($0) sec").tag($0) }
+                        }
+                        .pickerStyle(.wheel)
+                        .frame(height: wheelHeight + 20)
+                        .clipped()
                     } else {
-                        HStack {
-                            TextField(weightUnitLabel, value: $sets[selected].weightKg, format: .number).keyboardType(.decimalPad)
-                            TextField("Reps", value: $sets[selected].reps, format: .number).keyboardType(.numberPad)
-                        }.textFieldStyle(.roundedBorder).padding()
+                        HStack(spacing: 0) {
+                            VStack(spacing: 0) {
+                                Text(weightUnitLabel)
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Picker("kg", selection: $sets[selected].weightKg) {
+                                    ForEach(Self.weights, id: \.self) { w in
+                                        Text(w.formatted(.number.precision(.fractionLength(0...1)))).tag(w)
+                                    }
+                                }
+                                .pickerStyle(.wheel)
+                                .frame(height: wheelHeight)
+                                .clipped()
+                            }
+                            VStack(spacing: 0) {
+                                Text("reps").font(.caption).foregroundStyle(.secondary)
+                                Picker("reps", selection: $sets[selected].reps) {
+                                    ForEach(Self.reps, id: \.self) { Text("\($0)").tag($0) }
+                                }
+                                .pickerStyle(.wheel)
+                                .frame(height: wheelHeight)
+                                .clipped()
+                            }
+                        }
+                        .frame(height: wheelHeight + 25)
 
                         if let readout = effectiveLoadReadout {
                             Text(readout)

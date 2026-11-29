@@ -16,9 +16,6 @@ import Observation
 
 @Observable
 final class AppSettings {
-    var remoteImagesEnabled: Bool { didSet { UserDefaults.standard.set(remoteImagesEnabled, forKey: "remoteImagesEnabled") } }
-    var showWorkoutDetails: Bool { didSet { UserDefaults.standard.set(showWorkoutDetails, forKey: "showWorkoutDetails") } }
-    var appLockEnabled: Bool { didSet { UserDefaults.standard.set(appLockEnabled, forKey: "appLockEnabled") } }
     var syncWorkouts: Bool {
         didSet { UserDefaults.standard.set(syncWorkouts, forKey: "hkSyncWorkouts") }
     }
@@ -98,15 +95,12 @@ final class AppSettings {
 
     init() {
         let d = UserDefaults.standard
-        remoteImagesEnabled = d.bool(forKey: "remoteImagesEnabled")
-        showWorkoutDetails = d.bool(forKey: "showWorkoutDetails")
-        appLockEnabled = d.bool(forKey: "appLockEnabled")
         syncWorkouts = d.bool(forKey: "hkSyncWorkouts")
         syncBodyweight = d.bool(forKey: "hkSyncBodyweight")
         writeEstimatedCalories = d.bool(forKey: "hkWriteCalories")
         restTimerEnabled = d.object(forKey: "restTimerEnabled") as? Bool ?? true
         restAlertsEnabled = d.bool(forKey: "restAlertsEnabled")
-        expiryAlertsEnabled = d.object(forKey: "expiryAlertsEnabled") as? Bool ?? false
+        expiryAlertsEnabled = d.object(forKey: "expiryAlertsEnabled") as? Bool ?? true
         heightCm = d.double(forKey: "profileHeightCm")
 
         // Resolved into a local first: reading a stored property back before

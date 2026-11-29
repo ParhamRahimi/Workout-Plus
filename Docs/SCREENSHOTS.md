@@ -1,4 +1,7 @@
-# Screenshot gallery
+# Historical screenshot gallery
+
+These captures show an earlier interface. Refer to the README and current source
+for current behavior.
 
 These are unedited PNG captures of the running app on a fresh, isolated iPhone
 simulator. All session dates, loads, repetitions, measurements, and notes are
@@ -75,17 +78,7 @@ erase/restore controls are shown; the gallery does not demonstrate destructive
 erasure or a full restore. Simulator captures do not verify those physical-device
 and OS-controlled integrations.
 
-## Reproduce
+## Current regression captures
 
-With an iOS 26+ simulator runtime installed:
-
-```sh
-WORKOUT_CAPTURE_GALLERY=1 bash Tools/run_ui_checks.sh
-```
-
-Alternatively run **Build and data safety** in GitHub Actions with
-`capture_gallery` enabled. The runner creates and removes a separate simulator.
-The `gallery-screenshots` artifact contains PNGs and their capture manifest;
-`ui-results` contains the full test results. Both expire after seven days.
-Review every exported image before copying selected PNGs into this directory;
-keep private device backups, identifiers, signing logs, and credentials ignored.
+`bash Tools/run_ui_checks.sh` now tests and captures the restored wheel-based
+workflow on a fresh simulator using invented records. The earlier 36-screen suite is historical; the current suite exercises the current interface.

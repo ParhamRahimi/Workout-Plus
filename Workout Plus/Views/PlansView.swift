@@ -8,7 +8,6 @@ struct PlansView: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(\.dismiss) private var dismiss
     @State private var showImport = false
-    @State private var editingPlan: Plan?
     @State private var error: String?
 
     var body: some View {
@@ -21,9 +20,9 @@ struct PlansView: View {
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(plan.name).font(.headline).foregroundStyle(Color.primary)
+                                    Text(plan.name).font(.headline).foregroundStyle(.primary)
                                     Text("\(plan.workouts.count) workouts · \(plan.daysPerWeek)×/week")
-                                        .font(.caption).foregroundStyle(Color.primary.opacity(0.75))
+                                        .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 if plan.id == planStore.activePlanID {
@@ -31,12 +30,7 @@ struct PlansView: View {
                                         .foregroundStyle(.green)
                                 }
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityValue(plan.id == planStore.activePlanID ? "Selected" : "Not selected")
-                        .swipeActions(edge: .leading) { Button("Edit") { editingPlan = plan }.tint(.blue) }
                     }
                     .onDelete(perform: deletePlans)
                 }
@@ -44,17 +38,15 @@ struct PlansView: View {
             .navigationTitle("Plans")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Button("Create plan") { editingPlan = PlanEditorView.newPlan() }
-                        Button("Import JSON") { showImport = true }
-                    } label: { Label("Add plan", systemImage: "plus") }
+                    Button { showImport = true } label: {
+                        Label("Import", systemImage: "plus")
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
             }
             .alert("Plan not saved", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button("OK") { error = nil } } message: { Text(error ?? "") }
-            .sheet(item: $editingPlan) { plan in PlanEditorView(plan: plan) }
             .sheet(isPresented: $showImport) { ImportPlanView() }
         }
     }

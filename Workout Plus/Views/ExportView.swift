@@ -145,7 +145,6 @@ struct ExportView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .onDisappear { ExportService.cleanup() }
             .navigationTitle("Export Data")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -174,7 +173,7 @@ struct ExportView: View {
     private func copyToPasteboard(_ text: String, label: String) {
         UIPasteboard.general.setItems(
             [[UTType.utf8PlainText.identifier: text]],
-            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(5 * 60)]
+            options: [.expirationDate: Date().addingTimeInterval(5 * 60)]
         )
         copied = label
     }

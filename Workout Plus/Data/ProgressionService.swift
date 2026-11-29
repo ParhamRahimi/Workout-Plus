@@ -185,7 +185,7 @@ enum ProgressionService {
                 suggestedWeight: probe.weight, isReady: true)
         }
 
-        let smaller = probe.base + max((template.weightIncrementKg ?? increment(for: probe.base)) / 2, 0.5)
+        let smaller = probe.base + max(increment(for: probe.base) / 2, 0.5)
         return Suggestion(
             headline: "Back to \(fmt(probe.base))",
             detail: "The probe at \(fmt(probe.weight)) only gave \(probe.reps). That jump was too big — rebuild at \(fmt(probe.base)) and try \(fmt(smaller)) next time instead.",
@@ -224,13 +224,13 @@ enum ProgressionService {
 
     private static func addWeight(template: ExerciseTemplate, current: Double, effort: Effort) -> Suggestion {
         // Two in the tank at the top of the range means the jump can be bigger.
-        let step = template.weightIncrementKg ?? increment(for: current)
+        let step = effort == .easy ? increment(for: current) * 2 : increment(for: current)
         let next = current + step
         let pct = current > 0 ? (next - current) / current * 100 : 0
 
         var detail = "All sets hit \(template.repRangeHigh) at \(fmt(current)) kg."
         if effort == .easy {
-            detail += " Use the configured equipment increment."
+            detail += " You tagged that as easy, so this is a double jump."
         }
         if pct > 20 {
             detail += " That's a +\(Int(pct))% jump — try it on the top set only."
@@ -247,7 +247,7 @@ enum ProgressionService {
     /// completely useless as a default on a hanging leg raise.
     private static func progressBodyweight(template: ExerciseTemplate, minReps: Int) -> Suggestion {
         Suggestion(headline: "Make it harder",
-                   detail: "All sets hit \(template.repRangeHigh) at bodyweight. Slow the lowering down, move to a harder variation, or choose an appropriate progression with qualified instruction.",
+                   detail: "All sets hit \(template.repRangeHigh) at bodyweight. Slow the lowering down, move to a harder variation, or start holding a dumbbell between your feet.",
                    suggestedWeight: 0, isReady: true)
     }
 
@@ -259,7 +259,7 @@ enum ProgressionService {
                               suggestedWeight: 0, isReady: true)
         }
 
-        let step = template.weightIncrementKg ?? increment(for: current)
+        let step = effort == .easy ? increment(for: current) * 2 : increment(for: current)
         let next = max(0, current - step)
 
         if next == 0 {
@@ -271,7 +271,7 @@ enum ProgressionService {
         var detail = "All sets hit \(template.repRangeHigh) at \(fmt(current)) kg of assistance. Less help is the progress."
         let cut = (current - next) / current * 100
         if cut > 20 {
-            detail += " That's \(Int(cut))% less help — use a smaller step or repeat the current load if control would be lost."
+            detail += " That's \(Int(cut))% less help — expect the last set to get ugly."
         }
         if effort == .unknown {
             detail += " Tag how hard the last set felt and this gets sharper."
@@ -336,14 +336,14 @@ enum ProgressionService {
 
     private static func progressEffectiveLoad(template: ExerciseTemplate, workingLoad: Double, bodyweightKg: Double, effort: Effort) -> Suggestion {
         let (curRaw, curIsAssisted) = rawTerms(for: workingLoad, bodyweightKg: bodyweightKg)
-        let step = template.weightIncrementKg ?? increment(for: max(curRaw, 1))
+        let step = effort == .easy ? increment(for: max(curRaw, 1)) * 2 : increment(for: max(curRaw, 1))
 
         var detail = curIsAssisted
             ? "All sets hit \(template.repRangeHigh) at \(fmt(curRaw)) kg of assistance. Less help is the progress."
             : (curRaw == 0
                ? "All sets hit \(template.repRangeHigh) at bodyweight."
                : "All sets hit \(template.repRangeHigh) at \(fmt(curRaw)) kg added.")
-        if effort == .easy { detail += " Use the configured equipment increment." }
+        if effort == .easy { detail += " You tagged that as easy, so this is a double jump." }
         if effort == .unknown { detail += " Tag how hard the last set felt and this gets sharper." }
 
         // Crossing from assisted to unassisted: land on the milestone exactly

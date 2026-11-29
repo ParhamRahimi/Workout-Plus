@@ -17,7 +17,6 @@ import SwiftUI
 /// adds the gestures back.
 struct ExerciseImageSlideshow: View {
     let imageURLs: [String]
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var interval: TimeInterval = 1.2      // seconds per frame
 
     @State private var index = 0
@@ -33,7 +32,7 @@ struct ExerciseImageSlideshow: View {
         imageURLs.compactMap { URL(string: $0) }
     }
 
-    private var isPaused: Bool { isHeld || !autoAdvance || reduceMotion }
+    private var isPaused: Bool { isHeld || !autoAdvance }
 
     var body: some View {
         Group {
@@ -49,7 +48,7 @@ struct ExerciseImageSlideshow: View {
                             .opacity(i == index ? 1 : 0)
                     }
                 }
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: index)
+                .animation(.easeInOut(duration: 0.45), value: index)
                 .overlay(alignment: .bottom) { pageDots }
                 .overlay(alignment: .topLeading) { heldBadge }
                 .overlay(alignment: .topTrailing) { playPauseChip }

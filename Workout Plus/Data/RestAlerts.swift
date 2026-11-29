@@ -37,7 +37,7 @@ enum RestAlerts {
 
         let content = UNMutableNotificationContent()
         content.title = "Rest is up"
-        content.body = UserDefaults.standard.bool(forKey: "showWorkoutDetails") ? (exercise.map { "Next set: \($0)" } ?? "Back to it.") : "Your rest timer has finished."
+        content.body = exercise.map { "Next set: \($0)" } ?? "Back to it."
         content.sound = .default
         content.interruptionLevel = .timeSensitive
 

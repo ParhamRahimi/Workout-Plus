@@ -30,8 +30,7 @@ enum LiveWorkoutActivity {
     private static var current: Activity<WorkoutActivityAttributes>?
 
     private static func state(from engine: WorkoutEngine) -> WorkoutActivityAttributes.ContentState? {
-        guard UserDefaults.standard.bool(forKey: "showWorkoutDetails"),
-              let workout = engine.workout, let start = engine.startDate else { return nil }
+        guard let workout = engine.workout, let start = engine.startDate else { return nil }
         return .init(workoutName: workout.name,
                      progress: engine.progressText,
                      startDate: start,

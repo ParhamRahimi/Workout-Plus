@@ -35,11 +35,25 @@ struct Checks {
         let bundled = try Data(contentsOf: root.appendingPathComponent("Workout Plus/starter-plan.json"))
         try check(full == bundled, "bundled starter equals published plan")
         var huge = minimal
-        huge.workouts[0].exercises[0].sets = Int.max
-        try rejects("unbounded sets rejected") { _ = try PlanValidator.validated(huge) }
-        for bad in ["https://evil.example/a.jpg", "https://u:p@raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/X/0.jpg", "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/X/0.jpg?secret=x", "https://raw.githubusercontent.com.evil.example/a.jpg", "http://127.0.0.1/a.jpg"] {
+        huge.workouts[0].exercises[0].repRangeLow = huge.workouts[0].exercises[0].repRangeHigh + 1
+        try rejects("reversed prescription rejected") { _ = try PlanValidator.validated(huge) }
+        for bad in ["http://127.0.0.1/a.jpg", "https://localhost/a.jpg", "https://printer.local/a.jpg", "https://u:p@images.example/a.jpg"] {
             try check(!PlanValidator.isAllowedImageURL(bad), "unsafe image URL rejected")
         }
+        try check(PlanValidator.isAllowedImageURL("https://images.example/exercise.gif?version=2"), "custom HTTPS image hosts, GIFs, and query strings remain supported")
+        try check(SetPrefillService.snapWeight(12.24) == 12 && SetPrefillService.snapReps(100) == 60 && SetPrefillService.snapSeconds(37) == 35, "prefill lands on the original wheel grids")
+        var exercise = minimal.workouts[0].exercises[0]
+        exercise.weightIncrementKg = 0.5
+        let easySets = (1...2).map { index in
+            SetEntry(exerciseName: exercise.name, category: exercise.category, setNumber: index, weightKg: 20, reps: exercise.repRangeHigh, seconds: 0, isTimed: false, rir: 3)
+        }
+        let suggestion = ProgressionService.suggest(template: exercise, lastSets: easySets)
+        try check(suggestion?.suggestedWeight == 25, "easy top-range sets retain the original double progression jump")
+        let expiryKey = "expiryAlertsEnabled"
+        let savedExpiry = UserDefaults.standard.object(forKey: expiryKey)
+        UserDefaults.standard.removeObject(forKey: expiryKey)
+        try check(AppSettings().expiryAlertsEnabled, "signing-expiry reminders remain on by default")
+        if let savedExpiry { UserDefaults.standard.set(savedExpiry, forKey: expiryKey) }
         try rejects("oversized import rejected") { try ImportLimits.check(Data(repeating: 0, count: ImportLimits.planBytes + 1), maximum: ImportLimits.planBytes) }
         try check(ExportService.field(" \t=1+1").hasPrefix("\"'"), "CSV formula injection neutralized")
         try check(ExportService.field("ordinary, text") == "\"ordinary, text\"", "ordinary CSV quoting preserved")

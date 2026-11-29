@@ -31,9 +31,8 @@ not a weekly development-signing workflow.
 
 ## Plans and sample JSON
 
-Use **Workouts → Plans** to create or edit a plan; swipe a plan to edit it.
-Alternatively import a JSON file or paste JSON. The file is a plan, not a
-training-history backup.
+Use **Workouts → Plans → Import** to import a JSON file or paste JSON.
+The file is a plan, not a training-history backup.
 
 - [Minimal JSON example](Examples/minimal-plan.json): easiest starting point.
 - [Three-day full-body plan](Examples/three-day-full-body.json): a sanitized
@@ -46,37 +45,33 @@ The three-day example is also the fresh-install starter plan. It is an editable
 example, not an individualized training prescription. Select appropriate loads,
 reduce volume when necessary, and get instruction for unfamiliar movements.
 
-## Screenshots
+## App behavior
 
-Captured from the running app in an isolated simulator with invented records.
-Progress photos are clearly labeled demo illustrations.
+Weight, rep, timed-set, bodyweight, and waist inputs use the original scroll
+wheels. The app opens directly to workouts. Widgets, Live Activities, rest
+notifications, automatic exercise images, progression increments, and the
+signing-expiry reminder follow their original behavior.
 
-<img src="Docs/screenshots/features/01-workouts.png" width="240" alt="Workout plan and next session">
-<img src="Docs/screenshots/features/11-set-logging.png" width="240" alt="Set logging with invented loads">
-<img src="Docs/screenshots/features/21-weekly-volume.png" width="240" alt="Synthetic weekly training volume">
-<img src="Docs/screenshots/features/27-demo-photo-comparison.png" width="240" alt="Comparison of labeled demo illustrations">
-
-[Full feature gallery, capture method, and coverage limits](Docs/SCREENSHOTS.md).
+[Historical simulator screenshots](Docs/SCREENSHOTS.md) document earlier versions.
 
 ## Privacy and backups
 
-Logs and photos live in the app container; there is no app account or analytics
-SDK. Health, remote images, notifications, and workout details in widgets/Live
-Activities are optional. Remote image downloads are off by default and limited
-to the supported exercise library hosted on GitHub.
+Records and photos stay local. Apple Health syncing is optional. Exercise images
+download automatically from HTTPS hosts in imported plans, and cached images
+are retained and included in device backups. Widgets/Live Activities display
+workout information. Read the [privacy policy](PRIVACY.md) for current behavior.
 
-Training-data JSON backups include plans, sessions, sets, and measurements.
-They exclude photos and optional profile/settings. Exports are unencrypted;
-share them carefully. Device backups may separately contain app data and photos.
-Use Settings to erase local data and optionally linked app-created Health data.
-Read the [privacy policy](PRIVACY.md) and [support information](SUPPORT.md).
+Training-data JSON backups contain plans, sessions, sets, and measurements;
+they exclude photos and optional profile/settings. Shared exports are
+unencrypted. Device backups can separately contain app data and photos.
+See [support information](SUPPORT.md) before sharing diagnostics.
 
 ## Development and release
 
 Run `bash Tools/run_checks.sh` for the focused data-safety checks and sample-plan
 validation. CI builds app/widget Debug and Release with signing disabled.
 Run `bash Tools/run_ui_checks.sh` after installing an iOS 26+ simulator runtime
-to exercise onboarding, plan creation, and privacy controls on an isolated
+to exercise scroll wheels, immediate workout return, rest timers, and JSON import on an isolated
 simulator. It exports screenshots into ignored `TestResults/`.
 [Release checklist](Docs/RELEASE-CHECKLIST.md) tracks what requires a signed
 archive, physical devices, Apple account access, and beta feedback.

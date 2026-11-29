@@ -44,11 +44,12 @@ enum SetPrefillService {
     static let maxSeconds = 300
 
     static func snapWeight(_ w: Double) -> Double {
-        w
+        min(max((w / weightStep).rounded() * weightStep, 0), maxWeight)
     }
-    static func snapReps(_ r: Int) -> Int { r }
+    static func snapReps(_ r: Int) -> Int { min(max(r, 0), maxReps) }
     static func snapSeconds(_ s: Int) -> Int {
-        s
+        let onGrid = Int((Double(s) / Double(secondsStep)).rounded()) * secondsStep
+        return min(max(onGrid, 0), maxSeconds)
     }
 
     static func make(for effective: ExerciseTemplate, context: ModelContext, bodyStats: [BodyStat] = []) -> SetPrefill {

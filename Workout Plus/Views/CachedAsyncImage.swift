@@ -7,7 +7,6 @@ import SwiftUI
 /// Like AsyncImage, but backed by DiskImageCache (download once, keep forever).
 struct CachedAsyncImage: View {
     let url: URL?
-    @AppStorage("remoteImagesEnabled") private var remoteImagesEnabled = false
 
     @State private var image: UIImage?
     @State private var didFail = false
@@ -20,13 +19,13 @@ struct CachedAsyncImage: View {
                     .resizable()
                     .scaledToFit()
             } else if didFail {
-                placeholder(text: remoteImagesEnabled ? "Couldn't load image" : "Remote images are off in Settings")
+                placeholder(text: "Couldn't load image")
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .task(id: "\(url?.absoluteString ?? "")-\(remoteImagesEnabled)") {          // re-runs whenever the URL changes
+        .task(id: url) {          // re-runs whenever the URL changes
             await load()
         }
     }

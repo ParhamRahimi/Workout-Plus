@@ -19,7 +19,7 @@ struct ImportPlanView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Paste a plan as JSON, or import a .json file. Use the example format in the project documentation, or create a plan from the Plans screen.")
+                    Text("Paste a plan as JSON, or import a .json file. Use the sample JSON and format guide in the project documentation.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
 
@@ -121,7 +121,15 @@ struct ImportPlanView: View {
     }
 
     private func commit(_ data: Data) throws {
-        _ = try planStore.importPlan(from: data)
+        let plan = try planStore.importPlan(from: data)
+        // Pull the new plan's images down straight away rather than waiting for
+        // you to remember the download button before you're standing in a gym
+        // with no signal. Old images are left alone — your history still refers
+        // to them.
+        let urls = plan.workouts.flatMap { $0.exercises }
+                                .flatMap { $0.imageURLs }
+                                .compactMap { URL(string: $0) }
+        Task.detached { await DiskImageCache.warm(urls) }
         dismiss()
     }
 

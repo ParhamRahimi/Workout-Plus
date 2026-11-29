@@ -5,7 +5,12 @@
 import Foundation
 
 nonisolated enum RemoteImages {
-    static var enabled: Bool { UserDefaults.standard.bool(forKey: "remoteImagesEnabled") }
+    static var enabled: Bool {
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--synthetic-screenshot-demo") { return false }
+        #endif
+        return true
+    }
 }
 
 /// Redirects are checked at the network boundary, not only during plan import.

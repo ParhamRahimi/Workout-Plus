@@ -26,7 +26,7 @@ xcrun swiftc -parse-as-library -default-isolation MainActor \
   'Workout Plus/Data/PlanValidation.swift' 'Workout Plus/Data/SeedData.swift' \
   'Workout Plus/Data/PlanStore.swift' 'Workout Plus/Data/BackupService.swift' \
   'Workout Plus/Data/ExportService.swift' 'Workout Plus/Data/Schema.swift' \
-  'Workout Plus/Data/Log.swift' 'Workout Plus/Data/PrivateFiles.swift' 'Workout Plus/Data/PRService.swift' 'Workout Plus/Models/DraftSet.swift' Tests/RunChecks.swift \
+  'Workout Plus/Data/ProgressionService.swift' 'Workout Plus/Data/SetPrefill.swift' 'Workout Plus/Data/AppSettings.swift' 'Workout Plus/Data/EnergyService.swift' 'Workout Plus/Data/Log.swift' 'Workout Plus/Data/PrivateFiles.swift' 'Workout Plus/Data/PRService.swift' 'Workout Plus/Models/DraftSet.swift' Tests/RunChecks.swift \
   -module-cache-path "$CHECK_DIR/modules" -o "$CHECK_DIR/checks"
 "$CHECK_DIR/checks"
 python3 Tools/check_public_content.py

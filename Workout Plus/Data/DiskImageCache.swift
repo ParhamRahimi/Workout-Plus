@@ -54,7 +54,7 @@ actor DiskImageCache {
         try? FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: true)
         var excluded = folderURL
         var values = URLResourceValues()
-        values.isExcludedFromBackup = true
+        values.isExcludedFromBackup = false
         try? excluded.setResourceValues(values)
     }
 
@@ -107,7 +107,6 @@ actor DiskImageCache {
             }
             guard generation == startedGeneration, RemoteImages.enabled, data.count <= 12 * 1024 * 1024 else { return nil }
             guard let img = Self.decode(data) else { return nil }
-            trim(to: 100 * 1024 * 1024 - data.count)
             try? data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             memory.setObject(img, forKey: key, cost: cost(of: img))
             return img
@@ -122,23 +121,8 @@ actor DiskImageCache {
               let width = properties[kCGImagePropertyPixelWidth] as? Int,
               let height = properties[kCGImagePropertyPixelHeight] as? Int,
               width > 0, height > 0, width <= 12000, height <= 12000,
-              Double(width) * Double(height) <= 40_000_000,
-              let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                kCGImageSourceCreateThumbnailFromImageAlways: true,
-                kCGImageSourceCreateThumbnailWithTransform: true,
-                kCGImageSourceThumbnailMaxPixelSize: 1200
-              ] as CFDictionary) else { return nil }
-        return UIImage(cgImage: thumbnail)
-    }
-
-    private func trim(to limit: Int) {
-        let fm = FileManager.default
-        let files = (try? fm.contentsOfDirectory(at: folderURL, includingPropertiesForKeys: [.fileSizeKey])) ?? []
-        var total = files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0) }
-        for file in files where total > limit {
-            let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-            if (try? fm.removeItem(at: file)) != nil { total -= size }
-        }
+              Double(width) * Double(height) <= 40_000_000 else { return nil }
+        return UIImage(data: data)
     }
 
     func eraseAllForDeletion() {
