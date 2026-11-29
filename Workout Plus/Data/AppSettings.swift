@@ -16,6 +16,8 @@ import Observation
 
 @Observable
 final class AppSettings {
+    var showWorkoutDetails: Bool { didSet { UserDefaults.standard.set(showWorkoutDetails, forKey: "showWorkoutDetails") } }
+    var appLockEnabled: Bool { didSet { UserDefaults.standard.set(appLockEnabled, forKey: "appLockEnabled") } }
     var syncWorkouts: Bool {
         didSet { UserDefaults.standard.set(syncWorkouts, forKey: "hkSyncWorkouts") }
     }
@@ -95,6 +97,8 @@ final class AppSettings {
 
     init() {
         let d = UserDefaults.standard
+        showWorkoutDetails = d.bool(forKey: "showWorkoutDetails")
+        appLockEnabled = d.bool(forKey: "appLockEnabled")
         syncWorkouts = d.bool(forKey: "hkSyncWorkouts")
         syncBodyweight = d.bool(forKey: "hkSyncBodyweight")
         writeEstimatedCalories = d.bool(forKey: "hkWriteCalories")

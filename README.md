@@ -32,6 +32,7 @@ not a weekly development-signing workflow.
 ## Plans and sample JSON
 
 Use **Workouts → Plans → Import** to import a JSON file or paste JSON.
+Use **Create plan**, or swipe an existing plan to **Edit**, for in-app editing.
 The file is a plan, not a training-history backup.
 
 - [Minimal JSON example](Examples/minimal-plan.json): easiest starting point.
@@ -47,30 +48,22 @@ reduce volume when necessary, and get instruction for unfamiliar movements.
 
 ## App behavior
 
-Weight, rep, timed-set, bodyweight, and waist inputs use the original scroll
-wheels. The app opens directly to workouts. Widgets, Live Activities, rest
-notifications, automatic exercise images, progression increments, and the
-signing-expiry reminder follow their original behavior.
+Weight, rep, timed-set, bodyweight, and waist inputs use scroll wheels. A
+first-use welcome screen and optional app authentication are available. There
+is no inactive-window privacy cover. Widget/Live Activity details are opt-in.
+Progression suggestions are text only: new log sheets use last session's values
+without automatically increasing loads. JSON import and in-app plan editing
+are both available.
 
-Simulator captures below use invented records, not personal phone data:
-
-<img src="Docs/screenshots/restored/restored-weight-and-rep-wheels.png" width="240" alt="Restored weight and rep scroll wheels">
-<img src="Docs/screenshots/restored/restored-timed-set-wheel.png" width="240" alt="Restored timed-set scroll wheel">
-<img src="Docs/screenshots/restored/restored-bodyweight-wheel.png" width="240" alt="Restored bodyweight and waist wheels">
+Exercise images load automatically from supported public HTTPS hosts. The
+100 MB image cache is included in device backups. Photos save at original JPEG
+resolution. Clipboard exports retain normal Universal Clipboard behavior;
+temporary export files are cleaned on closing Export and on app launch.
 
 [Historical simulator screenshots](Docs/SCREENSHOTS.md) document earlier versions.
 
-## Privacy and backups
-
-Records and photos stay local. Apple Health syncing is optional. Exercise images
-download automatically from HTTPS hosts in imported plans, and cached images
-are retained and included in device backups. Widgets/Live Activities display
-workout information. Read the [privacy policy](PRIVACY.md) for current behavior.
-
-Training-data JSON backups contain plans, sessions, sets, and measurements;
-they exclude photos and optional profile/settings. Shared exports are
-unencrypted. Device backups can separately contain app data and photos.
-See [support information](SUPPORT.md) before sharing diagnostics.
+Training-data JSON backups exclude photos and optional profile/settings. Read
+the [privacy policy](PRIVACY.md) and [support information](SUPPORT.md).
 
 ## Development and release
 

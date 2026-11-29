@@ -7,7 +7,7 @@ import os
 import CryptoKit
 import ImageIO
 
-/// Downloads images once and stores them permanently on disk.
+/// Downloads images and caches them on disk within the 100 MB budget.
 /// Load order is memory → disk → network, so after the first fetch
 /// an image is served with no internet connection at all.
 ///
@@ -107,6 +107,7 @@ actor DiskImageCache {
             }
             guard generation == startedGeneration, RemoteImages.enabled, data.count <= 12 * 1024 * 1024 else { return nil }
             guard let img = Self.decode(data) else { return nil }
+            trim(to: 100 * 1024 * 1024 - data.count)
             try? data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             memory.setObject(img, forKey: key, cost: cost(of: img))
             return img
@@ -123,6 +124,16 @@ actor DiskImageCache {
               width > 0, height > 0, width <= 12000, height <= 12000,
               Double(width) * Double(height) <= 40_000_000 else { return nil }
         return UIImage(data: data)
+    }
+
+    private func trim(to limit: Int) {
+        let fm = FileManager.default
+        let files = (try? fm.contentsOfDirectory(at: folderURL, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        var total = files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0) }
+        for file in files where total > limit {
+            let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+            if (try? fm.removeItem(at: file)) != nil { total -= size }
+        }
     }
 
     func eraseAllForDeletion() {

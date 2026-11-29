@@ -57,6 +57,7 @@ struct WorkoutPlusStatusWidget: Widget {
         StaticConfiguration(kind: "WorkoutPlusStatus", provider: StatusProvider()) { entry in
             StatusWidgetView(snapshot: entry.snapshot)
                 .containerBackground(.fill.tertiary, for: .widget)
+                .privacySensitive()
         }
         .configurationDisplayName("Next Workout")
         .description("What's next in your rotation, and how much you've trained this week.")

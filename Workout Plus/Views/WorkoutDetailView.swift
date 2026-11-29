@@ -45,13 +45,13 @@ struct WorkoutDetailView: View {
                         )
                     }
                     // One tap instead of six, for the common case where you did
-                    // exactly what the app already suggested.
+                    // the last recorded values, without applying a progression.
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
                         if isLive {
                             Button {
                                 quickLog(exercise)
                             } label: {
-                                Label(engine.isLogged(exercise.id) ? "Re-log" : "Same as suggested",
+                                Label(engine.isLogged(exercise.id) ? "Re-log" : "Same as last time",
                                       systemImage: "bolt.fill")
                             }
                             .tint(.green)
@@ -121,7 +121,7 @@ struct WorkoutDetailView: View {
                         for: exercise.id,
                         restSeconds: settings.restTimerEnabled ? effective.prescribedRest : nil,
                         exerciseName: effective.name)
-        let what = prefill.hasHistory ? "as suggested" : "with an empty set sheet"
+        let what = prefill.hasHistory ? "as last time" : "with an empty set sheet"
         quickLogged = "\(effective.name) logged \(what). Open it to adjust."
     }
 

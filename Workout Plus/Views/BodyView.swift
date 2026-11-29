@@ -38,6 +38,9 @@ struct BodyView: View {
             .alert("Deletion failed", isPresented: Binding(get: { deleteError != nil }, set: { if !$0 { deleteError = nil } })) {
                 Button("OK") { deleteError = nil }
             } message: { Text(deleteError ?? "") }
+            .safeAreaInset(edge: .bottom) {
+                Text("Deleting an entry here leaves Apple Health unchanged. Remove linked Health data from Settings when erasing all data, or manage it in Health.").font(.caption2).padding().background(.bar)
+            }
             .navigationTitle("Body")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

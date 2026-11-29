@@ -8,6 +8,7 @@ struct PlansView: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(\.dismiss) private var dismiss
     @State private var showImport = false
+    @State private var editingPlan: Plan?
     @State private var error: String?
 
     var body: some View {
@@ -31,6 +32,7 @@ struct PlansView: View {
                                 }
                             }
                         }
+                        .swipeActions(edge: .leading) { Button("Edit") { editingPlan = plan }.tint(.blue) }
                     }
                     .onDelete(perform: deletePlans)
                 }
@@ -42,11 +44,15 @@ struct PlansView: View {
                         Label("Import", systemImage: "plus")
                     }
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Create plan", systemImage: "square.and.pencil") { editingPlan = PlanEditorView.newPlan() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
             }
             .alert("Plan not saved", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button("OK") { error = nil } } message: { Text(error ?? "") }
+            .sheet(item: $editingPlan) { plan in PlanEditorView(plan: plan) }
             .sheet(isPresented: $showImport) { ImportPlanView() }
         }
     }

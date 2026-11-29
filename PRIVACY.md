@@ -17,25 +17,27 @@ Exercise images download automatically from the HTTPS image hosts specified in
 plans. The starter plan uses GitHub's raw.githubusercontent.com service. Those
 hosts receive ordinary request metadata, including an IP address. Workout logs
 and progress photos are not uploaded by these requests. Downloaded images are
-retained on disk and included in device backups; Settings can remove orphaned
+cached within a 100 MB disk budget and included in device backups; Settings can remove orphaned
 exercise images. Import only plans whose external image links you trust.
 
-The app shows workout information and timers in widgets, Live Activities, the
-Dynamic Island, and rest notifications, as it did before public preparation.
-It does not place an authentication screen or privacy cover over workout
-resumption. iOS controls notification and Live Activity availability.
+Workout details in widgets, Live Activities, and the Dynamic Island are off by
+default and can be enabled in Settings. Views are marked privacy-sensitive so
+iOS can redact them where applicable. Rest notifications use generic wording
+when external workout details are disabled. iOS controls notification and Live
+Activity availability. The app has no general inactive-window privacy cover.
+Optional app authentication gates the active app only when explicitly enabled.
 
 Progress photos use iOS file protection. Device backups can include photos,
 training data, profile settings, and cached exercise images. JSON/CSV training
 exports exclude photos and optional profile settings. Shared exports are
 unencrypted. Clipboard exports expire after five minutes and may be available
 through Apple's Universal Clipboard, depending on system settings. Temporary
-export files can remain in the app's temporary storage until removed by the
-system. Copies shared elsewhere are controlled by you and the recipient.
+export files are cleaned when closing Export and on app launch. Copies shared elsewhere are controlled by you and the recipient.
 
-There is no dedicated erase-all screen in the restored interface. Delete local
-sessions/body entries using their lists; manage Health records in Apple Health.
-The app cannot erase previous device backups or previously shared exports.
+Settings includes a confirmed erase-all action, with separate local-only and
+linked-Health deletion choices. Previously shared copies and device backups
+cannot be erased by the app. A privacy policy and support links are available
+in Settings. Date of birth is optional and height choices cover 50–280 cm.
 
 Do not attach personal workouts, photos, exports, identifiers, or Health records
 to public issues. Report security concerns through

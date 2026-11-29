@@ -4,12 +4,16 @@
 
 import SwiftUI
 import SwiftData
+import LocalAuthentication
 
 struct RootView: View {
     @State private var engine = WorkoutEngine()
     @State private var planStore = PlanStore()
     @State private var settings = AppSettings()
 
+    @AppStorage("hasCompletedWelcome") private var hasCompletedWelcome = false
+    @State private var isLocked = true
+    @State private var unlocking = false
     @State private var pending: WorkoutSnapshot?
     @State private var showResume = false
     @State private var storeWarning: String?
@@ -28,6 +32,19 @@ struct RootView: View {
         .environment(engine)
         .environment(planStore)
         .environment(settings)
+        .background(PrivacyWindowCover(isVisible: scenePhase == .active && settings.appLockEnabled && isLocked,
+            canUnlock: scenePhase == .active && settings.appLockEnabled && isLocked,
+            onUnlock: { Task { await unlock() } }).frame(width: 0, height: 0))
+        .onChange(of: settings.appLockEnabled) { isLocked = false }
+        .onChange(of: settings.showWorkoutDetails) {
+            if settings.showWorkoutDetails {
+                if engine.isActive { LiveWorkoutActivity.start(engine: engine) }
+            } else { LiveWorkoutActivity.end() }
+            if engine.restAlertsEnabled, let end = engine.restEndsAt {
+                RestAlerts.schedule(at: end, exercise: engine.restingFor)
+            }
+            republish()
+        }
         .safeAreaInset(edge: .top) {
             VStack(spacing: 8) {
                 expiryBanner
@@ -45,6 +62,8 @@ struct RootView: View {
         // One place that keeps the Home Screen widget honest, rather than a
         // publish call sprinkled through every view that changes something.
         .onChange(of: scenePhase) {
+            if scenePhase == .background { isLocked = true }
+            if scenePhase == .active, settings.appLockEnabled, isLocked { Task { await unlock() } }
             republish()
             // The banner escalates as the deadline closes, so a dismissal that
             // was valid when you put the phone down may not be any more.
@@ -59,6 +78,8 @@ struct RootView: View {
         .onChange(of: engine.progressText) { republish() }
         .onChange(of: planStore.activePlanID) { republish() }
         .task {
+            ExportService.cleanup()
+            if settings.appLockEnabled { await unlock() }
             storeWarning = planStore.loadFailed ? planStore.lastSaveError : PersistenceSetup.failureMessage
             refreshExpiryDismissal()
             republish()
@@ -85,6 +106,16 @@ struct RootView: View {
         } message: { snap in
             Text("\(snap.workout.name) from \(snap.startDate.formatted(date: .abbreviated, time: .shortened)) — \(snap.logged.count) exercise(s) logged.")
         }
+        .fullScreenCover(isPresented: Binding(get: { !hasCompletedWelcome && (!settings.appLockEnabled || !isLocked) }, set: { _ in })) {
+            WelcomeView { hasCompletedWelcome = true }
+        }
+    }
+
+    @MainActor private func unlock() async {
+        guard !unlocking else { return }
+        unlocking = true
+        defer { unlocking = false }
+        if (try? await LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "View private workout data")) == true { isLocked = false }
     }
 
     private func republish() {

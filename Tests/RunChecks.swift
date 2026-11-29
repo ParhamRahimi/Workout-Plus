@@ -49,8 +49,22 @@ struct Checks {
         }
         let suggestion = ProgressionService.suggest(template: exercise, lastSets: easySets)
         try check(suggestion?.suggestedWeight == 25, "easy top-range sets retain the original double progression jump")
+        let progressSchema = Schema(versionedSchema: WorkoutPlusSchemaV2.self)
+        let progressContainer = try ModelContainer(for: progressSchema, configurations: [ModelConfiguration(schema: progressSchema, isStoredInMemoryOnly: true)])
+        let progressContext = ModelContext(progressContainer)
+        let previousSession = WorkoutSession(workoutID: "A", workoutName: "Synthetic progression baseline")
+        progressContext.insert(previousSession)
+        for entry in easySets { entry.session = previousSession; progressContext.insert(entry) }
+        try progressContext.save()
+        let prefill = SetPrefillService.make(for: exercise, context: progressContext)
+        try check(prefill.suggestion?.suggestedWeight == 25 && prefill.sets.allSatisfy { $0.weightKg == 20 && $0.reps == exercise.repRangeHigh }, "progression text recommends an increase while wheel defaults stay at the last recorded values")
         let estimate = EnergyEstimate(activeKcal: 100, activeMinutes: 30, idleMinutesRemoved: 0, workingSets: 10, setsPerMinute: 0.5, met: 4, usedFullProfile: false)
-        try check(estimate.rangeText.contains("75–125 kcal") && estimate.rangeText.contains("illustrative"), "original numerical calorie band remains available without claiming validated accuracy")
+        try check(!estimate.rangeText.contains("75–125") && estimate.rangeText.contains("unknown"), "selected calorie display omits the numerical band")
+        let detailKey = "showWorkoutDetails"
+        let savedDetails = UserDefaults.standard.object(forKey: detailKey)
+        UserDefaults.standard.removeObject(forKey: detailKey)
+        try check(!AppSettings().showWorkoutDetails, "workout details outside the app are opt-in")
+        if let savedDetails { UserDefaults.standard.set(savedDetails, forKey: detailKey) }
         let expiryKey = "expiryAlertsEnabled"
         let savedExpiry = UserDefaults.standard.object(forKey: expiryKey)
         UserDefaults.standard.removeObject(forKey: expiryKey)

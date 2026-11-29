@@ -145,6 +145,7 @@ struct ExportView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
+            .onDisappear { ExportService.cleanup() }
             .navigationTitle("Export Data")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

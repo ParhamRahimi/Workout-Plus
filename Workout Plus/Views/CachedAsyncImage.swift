@@ -4,7 +4,7 @@
 
 import SwiftUI
 
-/// Like AsyncImage, but backed by DiskImageCache (download once, keep forever).
+/// Like AsyncImage, but backed by DiskImageCache (disk cache with a 100 MB budget).
 struct CachedAsyncImage: View {
     let url: URL?
 

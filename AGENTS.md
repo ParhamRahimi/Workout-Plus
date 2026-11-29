@@ -40,6 +40,10 @@
 
 ## App behavior, updates, and device safety
 
+- Read `AGENTS.local.md` if present before making app changes. Keep local
+  instructions, personal preferences, and conversation-specific notes private.
+
+
 - Repository publication, privacy cleanup, licensing, and screenshot requests do
   NOT authorize changing app controls, startup/resume flows, progression rules,
   notifications, widgets/Live Activities, image availability, or defaults. Obtain

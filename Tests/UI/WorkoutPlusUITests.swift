@@ -6,15 +6,17 @@ import XCTest
 
 final class WorkoutPlusUITests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
-    private func application(timed: Bool = false) -> XCUIApplication {
+    private func application(timed: Bool = false, welcome: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--synthetic-screenshot-demo", "-hkSyncWorkouts", "NO", "-hkSyncBodyweight", "NO", "-hkWriteCalories", "NO", "-restAlertsEnabled", "NO", "-expiryAlertsEnabled", "NO"]
+        app.launchArguments = ["--synthetic-screenshot-demo", "-hasCompletedWelcome", welcome ? "NO" : "YES", "-appLockEnabled", "NO", "-hkSyncWorkouts", "NO", "-hkSyncBodyweight", "NO", "-hkWriteCalories", "NO", "-restAlertsEnabled", "NO", "-expiryAlertsEnabled", "NO"]
         if timed { app.launchArguments.append("--synthetic-timed-exercise") }
         app.launch()
         if app.alerts["Unfinished workout"].waitForExistence(timeout: 2) {
             app.alerts["Unfinished workout"].buttons["Discard"].tap()
         }
-        XCTAssertTrue(app.tabBars.buttons["Workouts"].waitForExistence(timeout: 15))
+        if welcome {
+            XCTAssertTrue(app.staticTexts["Welcome to Workout Plus"].waitForExistence(timeout: 15))
+        } else { XCTAssertTrue(app.tabBars.buttons["Workouts"].waitForExistence(timeout: 15)) }
         return app
     }
     private func shot(_ name: String, _ app: XCUIApplication) {
@@ -73,8 +75,24 @@ final class WorkoutPlusUITests: XCTestCase {
         shot("restored-direct-plan-import", app)
         app.buttons["Cancel"].tap(); app.buttons["Done"].tap(); app.buttons["Settings"].tap()
         XCTAssertTrue(app.switches["Start rest automatically"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.switches["Require device authentication"].exists)
-        XCTAssertFalse(app.switches["Show workout details in widgets and Live Activities"].exists)
+        let details = app.switches["Show workout details in widgets and Live Activities"]
+        for _ in 0..<15 { if details.isHittable { break }; app.swipeUp() }
+        XCTAssertTrue(details.exists)
+        XCTAssertTrue(app.switches["Require device authentication"].exists)
         shot("restored-workout-settings", app)
     }
+    func testWelcomeAndPlanCreationAlongsideImport() {
+        let app = application(welcome: true)
+        let startTracking = app.buttons["Start tracking"]
+        for _ in 0..<5 { if startTracking.isHittable { break }; app.swipeUp() }
+        startTracking.tap()
+        XCTAssertTrue(app.tabBars.buttons["Workouts"].waitForExistence(timeout: 5))
+        app.buttons["Plans"].tap()
+        XCTAssertTrue(app.buttons["Import"].exists)
+        app.buttons["Create plan"].tap()
+        XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Import"].waitForExistence(timeout: 5))
+    }
+
 }

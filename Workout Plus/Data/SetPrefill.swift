@@ -7,8 +7,8 @@
 //  Workout Plus
 //
 //  Everything the log sheet needs to open pre-filled, in one place — so the
-//  same numbers can also be committed WITHOUT opening the sheet ("log as
-//  suggested" from the exercise list), which is the difference between six taps
+//  same numbers can also be committed WITHOUT opening the sheet ("same as
+//  last time" from the exercise list), which is the difference between six taps
 //  per exercise and one.
 //
 //  It also fixes the fetch: this used to pull EVERY session and walk every set
@@ -112,23 +112,8 @@ enum SetPrefillService {
             }
             lastSummary = last.filter { !$0.isWarmup }.map(\.summary).joined(separator: ",  ")
 
-            // Pre-set the wheels when it's time to progress. The default is a
-            // top-set probe — hold the working weight, test the jump on the
-            // last set — because a jump that turns out to be too big then costs
-            // you one set instead of the whole exercise. One tap in the sheet
-            // takes it across every set instead.
-            if !effective.isTimed, let s = suggestion, s.isReady,
-               let base = s.baseWeight, let probe = s.probeWeight {
-                let working = sets.indices.filter { !sets[$0].isWarmup }
-                for i in working { sets[i].weightKg = snapWeight(base) }
-                if let last = working.last { sets[last].weightKg = snapWeight(probe) }
-            } else if let s = suggestion, let w = s.suggestedWeight, !effective.isTimed {
-                let snapped = snapWeight(w)
-                for i in sets.indices where !sets[i].isWarmup {
-                    sets[i].weightKg = snapped
-                    sets[i].isAssisted = s.suggestedIsAssisted
-                }
-            }
+            // Progression is informational only; opening a sheet never applies it.
+
         }
 
         let lastWorking = last.filter { !$0.isWarmup }

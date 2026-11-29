@@ -80,29 +80,7 @@ struct LogSetsSheet: View {
                             .background(.secondary.opacity(0.08), in: .rect(cornerRadius: 12))
                             .accessibilityElement(children: .combine)
 
-                            // Both ways of taking a jump, one tap each. The
-                            // wheels open on the probe; this is how you say
-                            // "no, I'll take it everywhere".
-                            if s.isReady, !effective.isTimed,
-                               let base = s.baseWeight, let probe = s.probeWeight {
-                                HStack(spacing: 8) {
-                                    Button {
-                                        applyWeight(probe, toLastSetOnly: true, base: base)
-                                    } label: {
-                                        Label("Top set only", systemImage: "arrow.up.right")
-                                            .font(.caption2)
-                                    }
-                                    Button {
-                                        applyWeight(probe, toLastSetOnly: false, base: base)
-                                    } label: {
-                                        Label("All sets at \(fmt(probe))", systemImage: "equal")
-                                            .font(.caption2)
-                                    }
-                                }
-                                .buttonStyle(.bordered)
-                                .controlSize(.small)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            }
+
                         }
 
                         if !prs.isEmpty {
@@ -481,18 +459,6 @@ struct LogSetsSheet: View {
             }
         }
         return "Last time this felt \(label)."
-    }
-
-    /// Loads the jump either across every working set, or on the last one only.
-    private func applyWeight(_ weight: Double, toLastSetOnly: Bool, base: Double) {
-        let working = sets.indices.filter { !sets[$0].isWarmup }
-        guard !working.isEmpty else { return }
-        for i in working {
-            sets[i].weightKg = SetPrefillService.snapWeight(toLastSetOnly ? base : weight)
-        }
-        if toLastSetOnly, let last = working.last {
-            sets[last].weightKg = SetPrefillService.snapWeight(weight)
-        }
     }
 
     private func save() {
