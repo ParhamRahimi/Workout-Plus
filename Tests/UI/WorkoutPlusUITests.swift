@@ -8,7 +8,7 @@ final class WorkoutPlusUITests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
     private func application(timed: Bool = false, welcome: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--synthetic-screenshot-demo", "-hasCompletedWelcome", welcome ? "NO" : "YES", "-appLockEnabled", "NO", "-hkSyncWorkouts", "NO", "-hkSyncBodyweight", "NO", "-hkWriteCalories", "NO", "-restAlertsEnabled", "NO", "-expiryAlertsEnabled", "NO"]
+        app.launchArguments = ["--synthetic-screenshot-demo", "-hasCompletedWelcome", welcome ? "NO" : "YES", "-appLockEnabled", "NO", "-restTimerEnabled", "YES", "-hkSyncWorkouts", "NO", "-hkSyncBodyweight", "NO", "-hkWriteCalories", "NO", "-restAlertsEnabled", "NO", "-expiryAlertsEnabled", "NO"]
         if timed { app.launchArguments.append("--synthetic-timed-exercise") }
         app.launch()
         if app.alerts["Unfinished workout"].waitForExistence(timeout: 2) {
