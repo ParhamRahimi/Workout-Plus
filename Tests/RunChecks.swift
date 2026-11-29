@@ -49,6 +49,8 @@ struct Checks {
         }
         let suggestion = ProgressionService.suggest(template: exercise, lastSets: easySets)
         try check(suggestion?.suggestedWeight == 25, "easy top-range sets retain the original double progression jump")
+        let estimate = EnergyEstimate(activeKcal: 100, activeMinutes: 30, idleMinutesRemoved: 0, workingSets: 10, setsPerMinute: 0.5, met: 4, usedFullProfile: false)
+        try check(estimate.rangeText.contains("75–125 kcal") && estimate.rangeText.contains("illustrative"), "original numerical calorie band remains available without claiming validated accuracy")
         let expiryKey = "expiryAlertsEnabled"
         let savedExpiry = UserDefaults.standard.object(forKey: expiryKey)
         UserDefaults.standard.removeObject(forKey: expiryKey)

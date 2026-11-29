@@ -93,7 +93,9 @@ struct EnergyEstimate {
     var usedFullProfile: Bool
 
     var rangeText: String {
-        "Unvalidated estimate; individual error is unknown"
+        let low = Int((activeKcal * 0.75).rounded())
+        let high = Int((activeKcal * 1.25).rounded())
+        return "\(low)–\(high) kcal (illustrative ±25%; not a validated accuracy interval)"
     }
 }
 
