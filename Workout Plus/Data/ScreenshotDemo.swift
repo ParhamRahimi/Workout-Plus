@@ -15,6 +15,12 @@ enum ScreenshotDemo {
     static var enabled: Bool { ProcessInfo.processInfo.arguments.contains(argument) }
 
     static func makeContainer() throws -> ModelContainer {
+        if ProcessInfo.processInfo.arguments.contains("--synthetic-first-use") {
+            // A fresh-install scenario must not inherit another test's welcome
+            // preference or unfinished synthetic workout. Never compiled for phones.
+            UserDefaults.standard.set(false, forKey: "hasCompletedWelcome")
+            try WorkoutEngine().eraseSnapshot()
+        }
         let schema = Schema(versionedSchema: WorkoutPlusSchemaV2.self)
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
         let context = ModelContext(container)

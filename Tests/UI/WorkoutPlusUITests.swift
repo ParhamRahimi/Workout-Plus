@@ -8,7 +8,9 @@ final class WorkoutPlusUITests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
     private func application(timed: Bool = false, welcome: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["--synthetic-screenshot-demo", "-hasCompletedWelcome", welcome ? "NO" : "YES", "-appLockEnabled", "NO", "-restTimerEnabled", "YES", "-hkSyncWorkouts", "NO", "-hkSyncBodyweight", "NO", "-hkWriteCalories", "NO", "-restAlertsEnabled", "NO", "-expiryAlertsEnabled", "NO"]
+        app.launchArguments = ["--synthetic-screenshot-demo", "-appLockEnabled", "NO", "-restTimerEnabled", "YES", "-hkSyncWorkouts", "NO", "-hkSyncBodyweight", "NO", "-hkWriteCalories", "NO", "-restAlertsEnabled", "NO", "-expiryAlertsEnabled", "NO"]
+        if welcome { app.launchArguments.append("--synthetic-first-use") }
+        else { app.launchArguments += ["-hasCompletedWelcome", "YES"] }
         if timed { app.launchArguments.append("--synthetic-timed-exercise") }
         app.launch()
         if app.alerts["Unfinished workout"].waitForExistence(timeout: 2) {
@@ -86,9 +88,11 @@ final class WorkoutPlusUITests: XCTestCase {
         let startTracking = app.buttons["Start tracking"]
         for _ in 0..<5 { if startTracking.isHittable { break }; app.swipeUp() }
         startTracking.tap()
-        XCTAssertTrue(app.tabBars.buttons["Workouts"].waitForExistence(timeout: 5))
-        app.buttons["Plans"].tap()
-        XCTAssertTrue(app.buttons["Import"].exists)
+        let plans = app.buttons["Plans"]
+        expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: plans)
+        waitForExpectations(timeout: 10)
+        plans.tap()
+        XCTAssertTrue(app.buttons["Import"].waitForExistence(timeout: 5))
         app.buttons["Create plan"].tap()
         XCTAssertTrue(app.textFields["Name"].waitForExistence(timeout: 5))
         app.buttons["Cancel"].tap()
